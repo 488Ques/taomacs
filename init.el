@@ -176,7 +176,8 @@
   (setopt world-clock-list '(("Asia/Ho_Chi_Minh" "Vietnam")
 			     ("Poland" "Poland")
 			     ("Portugal" "Portugal")
-			     ("America/New_York" "US EST")))
+			     ("America/New_York" "US EST")
+			     ("Europe/Istanbul" "Turkey")))
 
   :hook
   ;; Display line numbers in programming mode
@@ -193,6 +194,9 @@
 
    ("M-n" . scroll-up-line)
    ("M-p" . scroll-down-line)
+
+   ("s-{" . previous-buffer)
+   ("s-}" . next-buffer)
 
    :map minibuffer-mode-map
    ("TAB" . minibuffer-complete)))

@@ -374,7 +374,8 @@ Elsewhere the popup appears after a short pause.
 ** Buffers
 
 =C-x b= uses =consult-buffer= across all tabs and frames.
-=C-x <left>= / =C-x <right>= cycle buffers without tab-local filtering.
+=s-{= / =s-}= cycle to the previous / next buffer without tab-local filtering.
+The default =C-x <left>= / =C-x <right>= still work.
 
 | Key       | Command                                              |
 |-----------+------------------------------------------------------|
