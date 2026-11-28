@@ -46,13 +46,14 @@ Recommended external tools (features degrade gracefully without them):
 | Symbols Nerd Font Mono | Ghostel prompt glyphs       | Required for Nerd Font icons   |
 | Tree-sitter grammars   | =*-ts-mode= major modes     | Install when prompted          |
 | =gls= (GNU coreutils)  | Dired listing on macOS      | =brew install coreutils=       |
+| =goimports=            | Apheleia in Go buffers      | Put it on Emacs's =PATH=       |
 | =sbcl=                 | SLIME (Common Lisp)         |                                |
 | Language servers       | =eglot=                     | Install per language as needed |
 
-Go buffers in =go-ts-mode= use =gopls= through Eglot to organize imports and
-format before saving, once the language server is connected. Install =gopls=
-and accept the Go grammar installation prompt; =goimports= is not required.
-Apheleia still handles formatting for languages configured to use it, but not Go.
+Go buffers in =go-ts-mode= start =gopls= through Eglot for language features.
+Apheleia runs =goimports= on save to format and organize imports, even when
+Eglot is disconnected. Both =go= and =goimports= must be on Emacs's =PATH=
+in the project. Accept the Go grammar installation prompt.
 
 For JavaScript and TypeScript, accept the grammar installation prompts for
 =javascript=, =typescript=, and =tsx=. TS/TSX buffers start Eglot automatically.
@@ -96,9 +97,8 @@ Moving or renaming a file does not update its imports: Eglot does not
 implement =workspace/willRenameFiles=.
 
 HTML uses =mhtml-ts-mode= for markup and embedded JavaScript and CSS. Type
-=div= on its own line and press =TAB= to expand it to =<div></div>= with
-point between the tags. Outside an Emmet abbreviation, =TAB= still indents
-or completes as usual.
+=div= on its own line and press =C-j= to expand it to =<div></div>= with
+point between the tags. =TAB= indents or completes as usual.
 
 The =css-ts-mode= grammar provides CSS highlighting without an LSP
 server. For optional CSS language features, run =M-x eglot= in a CSS buffer;
@@ -206,8 +206,8 @@ project-local executables and does not download missing tools. Install the
 selected formatter separately when needed.
 
 The oxfmt command reads stdin with the real filename, preserving nested
-configuration and filename-specific overrides. Go retains its separate
-gopls import-organization and formatting hooks.
+configuration and filename-specific overrides. In Go, =goimports= formats
+and manages imports in a single pass after the initial write.
 
 Built-in =editorconfig-mode= reads project =.editorconfig= files for
 indentation, trailing-whitespace trimming, and final-newline settings.
@@ -272,6 +272,9 @@ Ghostty's bundled fonts are not automatically available to Emacs.
 - *State is not shared across machines.* Package directories, caches,
   history, tree-sitter grammars, and =custom.el= / =local.el= are
   =.gitignore=d (see below), so each machine builds its own.
+- *Backups stay out of projects.* Emacs writes new =~= backups to
+  =emacs-backup/=, encoding the source path in the filename. Older
+  mirrored backups are left in place.
 
 * Scrolling
 

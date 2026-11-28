@@ -76,9 +76,9 @@
    auto-revert-avoid-polling t
    auto-revert-check-vc-info t)
 
-  ;; Don't litter file system with *~ backup files; put them all inside
-  ;; ~/.emacs.d/backup or wherever
-  (setopt make-backup-file-name-function 'taomacs-backup-file-name)
+  ;; Keep backup files out of project directories.
+  (setopt backup-directory-alist
+	  `(("." . ,(locate-user-emacs-file "emacs-backup/"))))
 
   ;; Keep lock files out of project directories: language servers and file
   ;; watchers stat their dangling .#file symlinks and fail. One shared
@@ -605,6 +605,8 @@
   ;; TypeScript and TSX buffers switch to oxfmt in projects that install it.
   (setf (alist-get 'oxfmt apheleia-formatters)
 	'("apheleia-npx" "oxfmt" "--stdin-filepath" filepath))
+  ;; Format Go and organize imports in one pass, even without Eglot.
+  (setf (alist-get 'go-ts-mode apheleia-mode-alist) 'goimports)
   (apheleia-global-mode 1))
 
 ;;; Org
@@ -705,15 +707,11 @@
 ;; selects the project root via project.el, while gopls understands go.mod.
 (use-package go-ts-mode
   ;; built-in (Emacs 30)---no :ensure
-
-  :hook (go-ts-mode . eglot-ensure)
-
+  :hook ((go-ts-mode . eglot-ensure)
+	 ;; Display each Go indentation tab as four columns.
+	 (go-ts-mode . (lambda () (setq-local tab-width 4))))
   :custom
   (go-ts-mode-indent-offset 4))
-
-(use-package taomacs-go
-  :load-path "lisp"
-  :hook (go-ts-mode . taomacs-go-ts-setup))
 
 ;;;; Web
 
@@ -734,17 +732,7 @@
 
 (use-package emmet-mode
   :ensure t
-  :defer t)
-
-(use-package taomacs-html
-  :load-path "lisp"
-  :commands taomacs-html-tab)
-
-(use-package mhtml-ts-mode
-  :defer t
-  :config
-  (keymap-set mhtml-ts-mode-map "<remap> <indent-for-tab-command>"
-              #'taomacs-html-tab))
+  :hook (mhtml-ts-mode . emmet-mode))
 
 ;;; Databases
 
