@@ -297,20 +297,15 @@ text scaling (=C-x C-+= / =C-x C--=) remains available.
 
 Libraries are grouped by responsibility:
 
-- =taomacs-bootstrap.el=: package archive cache checks and refresh.
-- =taomacs-files.el=: backup paths and opening the configuration.
-- =taomacs-editing.el=: smart line motion, backward deletion, and indentation.
-- =taomacs-window.el=: previous-window navigation.
-- =taomacs-fonts.el=: font availability checks.
-- =taomacs-avy.el=: Avy-to-Embark action.
-- =taomacs-ghostel.el=: copy without leaving terminal read-only mode;
-  loaded after Ghostel, with =M-w= and =C-w= bound in its read-only keymap.
-- =taomacs-go.el=: Go buffer setup, import organization, and formatting.
-- =taomacs-html.el=: context-aware Emmet expansion on =TAB= in HTML buffers.
+- =taomacs-lib.el=: general helpers and commands (package archive refresh,
+  editing commands, window navigation, font checks, Avy-to-Embark action,
+  Ghostel copy-stay, and starting separate Emacs instances).
+- =taomacs-buffers.el=: idle buffer pruning and buffer pinning.
+- =taomacs-session.el=: named =desktop.el= sessions.
 - =taomacs-typescript.el=: Eglot server selection, configuration forwarding,
-  TypeScript keys, and formatter selection.
-- =taomacs-prisma.el=: Prisma grammar source and version-matched language server.
-- =taomacs-session.el= and =taomacs-instance.el=: sessions and separate instances.
+  and formatter selection.
+- =taomacs-prisma.el=: Prisma grammar installation and version-matched language
+  server.
 
 ** Finding a setting
 
@@ -420,6 +415,9 @@ then run =omp=. Use =omp --resume= to pick a saved session.
 
 Exit omp with =/exit=. If it was launched directly from Eshell, press =q=
 in the exited Ghostel buffer to dismiss it.
+
+In Ghostel's read-only modes, =M-w= and =C-w= copy the selected text
+without returning to terminal input.
 
 ** TypeScript
 

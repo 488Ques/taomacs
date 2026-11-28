@@ -4,10 +4,6 @@
 
 (require 'treesit)
 
-;; prisma-ts-mode documents this grammar but does not register it.
-(add-to-list 'treesit-language-source-alist
-	     '(prisma "https://github.com/victorhqc/tree-sitter-prisma" "v1.6.0"))
-
 (defun taomacs-prisma-ts-mode ()
   "Enable `prisma-ts-mode', offering to install its grammar first."
   (interactive)
@@ -31,10 +27,6 @@
 	(concat "npm:@prisma/language-server@"
 		(or (taomacs-prisma--major-version) "latest"))
 	"--" "prisma-language-server" "--stdio"))
-
-(with-eval-after-load 'eglot
-  (add-to-list 'eglot-server-programs
-	       '(prisma-ts-mode . taomacs-prisma-eglot-contact)))
 
 (provide 'taomacs-prisma)
 ;;; taomacs-prisma.el ends here

@@ -1,5 +1,8 @@
 ;;; init.el --- Emacs configuration -*- lexical-binding: t -*-
 
+(add-to-list 'load-path (locate-user-emacs-file "lisp"))
+(require 'taomacs-lib)
+
 ;; Use the official package archives.
 (require 'package)
 (setq package-archives
@@ -7,11 +10,7 @@
 	("nongnu" . "https://elpa.nongnu.org/nongnu/")
 	("melpa" . "https://melpa.org/packages/")))
 
-(use-package taomacs-bootstrap
-  :load-path "lisp"
-  :demand t
-  :config
-  (taomacs-bootstrap-refresh-package-archives))
+(taomacs-bootstrap-refresh-package-archives)
 
 ;;; External tool environments
 
@@ -29,10 +28,6 @@
   :hook (after-init . global-mise-mode))
 
 ;;; Editor defaults
-
-(use-package taomacs-files
-  :load-path "lisp"
-  :demand t)
 
 ;; Core configuration
 (use-package emacs
@@ -187,8 +182,14 @@
 
   :bind
   (("C-c e" . taomacs-open-init-file)
+   ("C-c n" . taomacs-instance-start)
    ("C-/" . undo-only)
    ("C-c u" . undo-redo)
+
+   ("C-a" . taomacs-beginning-of-line)
+   ("C-e" . end-of-line)
+   ("M-DEL" . taomacs-backward-delete-word)
+   ("C-<backspace>" . taomacs-backward-delete-line)
 
    ("C-;" . comment-line)
 
@@ -216,7 +217,6 @@
 ;; minutes) whenever Emacs has been idle for 5 minutes.  Pinned buffers
 ;; and buffers shown in any tab are kept.
 (use-package taomacs-buffers
-  :load-path "lisp"
   :demand t
   :bind ("C-x x p" . taomacs-buffer-toggle-pin)
   :config
@@ -224,11 +224,6 @@
   ;; Measured in days; setq because the option's type is integer.
   (setq clean-buffer-list-delay-general (/ 1.0 24))
   (run-with-idle-timer (* 5 60) t #'taomacs-buffer-prune))
-
-;; Enhancement for window navigation
-(use-package taomacs-window
-  :load-path "lisp"
-  :demand t)
 
 (use-package ace-window
   :ensure t
@@ -244,23 +239,19 @@
 
 (load-theme 'modus-operandi-tinted t)
 
-(use-package taomacs-fonts
-  :load-path "lisp"
-  :demand t
-  :config
-  (when (taomacs-font-exists-p "Iosevka")
-    (set-face-attribute 'default nil :family "Iosevka" :height 150)
-    (set-face-attribute 'fixed-pitch nil :family "Iosevka" :height 150))
+(when (taomacs-font-exists-p "Iosevka")
+  (set-face-attribute 'default nil :family "Iosevka" :height 150)
+  (set-face-attribute 'fixed-pitch nil :family "Iosevka" :height 150))
 
-  (when (taomacs-font-exists-p "Iosevka Etoile")
-    (set-face-attribute 'variable-pitch nil :family "Iosevka Etoile" :height 150))
+(when (taomacs-font-exists-p "Iosevka Etoile")
+  (set-face-attribute 'variable-pitch nil :family "Iosevka Etoile" :height 150))
 
-  ;; Keep private-use glyph fallback for plain terminal output (e.g. an
-  ;; oh-my-pi prompt inside Ghostel), independently of Emacs UI icons.
-  (when (taomacs-font-exists-p "Symbols Nerd Font Mono")
-    (dolist (range '((#xe000 . #xf8ff)      ; BMP private use: most Nerd Font icons
-		     (#xf0000 . #xffffd)))  ; plane 15: Material Design Icons
-      (set-fontset-font t range "Symbols Nerd Font Mono" nil 'prepend))))
+;; Keep private-use glyph fallback for plain terminal output (e.g. an
+;; oh-my-pi prompt inside Ghostel), independently of Emacs UI icons.
+(when (taomacs-font-exists-p "Symbols Nerd Font Mono")
+  (dolist (range '((#xe000 . #xf8ff)      ; BMP private use: most Nerd Font icons
+		   (#xf0000 . #xffffd)))  ; plane 15: Material Design Icons
+    (set-fontset-font t range "Symbols Nerd Font Mono" nil 'prepend)))
 
 ;; Keep the useful context without encoding, scroll, or minor-mode clutter.
 (use-package doom-modeline
@@ -394,20 +385,7 @@
   :init
   (add-to-list 'completion-at-point-functions #'cape-file))
 
-;;; Editing and navigation
-
-(use-package taomacs-editing
-  :load-path "lisp"
-  :demand t
-  :bind
-  (("C-a" . taomacs-beginning-of-line)
-   ("C-e" . end-of-line)
-   ("M-DEL" . taomacs-backward-delete-word)
-   ("C-<backspace>" . taomacs-backward-delete-line)))
-
-(use-package taomacs-avy
-  :load-path "lisp"
-  :demand t)
+;;; Navigation
 
 (use-package avy
   :ensure t
@@ -519,15 +497,10 @@
   :bind
   (("C-c t" . ghostel)                 ; C-u C-c t: another terminal
    :map project-prefix-map
-   ("t" . ghostel-project)))           ; C-x p t: terminal in the current project
-
-(use-package taomacs-ghostel
-  :load-path "lisp"
-  :after ghostel
-  :demand t
-  :bind (:map ghostel-readonly-mode-map
-	      ("M-w" . taomacs-ghostel-copy-stay)
-	      ("C-w" . taomacs-ghostel-copy-stay)))
+   ("t" . ghostel-project)             ; C-x p t: terminal in the current project
+   :map ghostel-readonly-mode-map
+   ("M-w" . taomacs-ghostel-copy-stay)
+   ("C-w" . taomacs-ghostel-copy-stay)))
 
 ;;; Sessions
 
@@ -547,7 +520,6 @@
   (desktop-globals-to-clear nil))
 
 (use-package taomacs-session
-  :load-path "lisp"
   :hook ((eshell-mode . taomacs-session-setup-eshell)
 	 (magit-status-mode . taomacs-session-setup-magit))
   :bind (("C-c s s" . taomacs-session-save)     ; C-u: save under another name
@@ -555,11 +527,6 @@
 	 ("C-c s v" . taomacs-session-revert)
 	 ("C-c s c" . taomacs-session-close)
 	 ("C-c s k" . taomacs-session-delete)))
-
-;; Start another Emacs instance, e.g. to work in a second session at once.
-(use-package taomacs-instance
-  :load-path "lisp"
-  :bind ("C-c n" . taomacs-instance-start))
 
 ;;; Development tools
 
@@ -686,12 +653,18 @@
   :ensure t
   :mode "/\\.env\\.[^/]*\\'")             ; .env.example, .env.development, ...
 
-(use-package taomacs-prisma
-  :load-path "lisp"
-  :demand t)
-
 (use-package prisma-ts-mode
   :ensure t
+  :init
+  (autoload #'taomacs-prisma-ts-mode "taomacs-prisma" nil t)
+  (autoload #'taomacs-prisma-eglot-contact "taomacs-prisma")
+  ;; prisma-ts-mode documents this grammar but does not register it.
+  (with-eval-after-load 'treesit
+    (add-to-list 'treesit-language-source-alist
+		 '(prisma "https://github.com/victorhqc/tree-sitter-prisma" "v1.6.0")))
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+		 '(prisma-ts-mode . taomacs-prisma-eglot-contact)))
   :mode ("\\.prisma\\'" . taomacs-prisma-ts-mode)
   :hook (prisma-ts-mode . eglot-ensure))
 
@@ -715,15 +688,24 @@
 
 ;;;; Web
 
-(use-package taomacs-typescript
-  :load-path "lisp"
-  :demand t
-  :hook (typescript-ts-base-mode . taomacs-typescript-select-formatter))
-
-;; Auto-start Eglot for TS/TSX with the project-aware server contact above.
+;; Auto-start Eglot for TS/TSX with the project-aware server contact.
 ;; Native Tree-sitter management handles .ts/.tsx mode routing.
-(add-hook 'typescript-ts-mode-hook #'eglot-ensure)
-(add-hook 'tsx-ts-mode-hook        #'eglot-ensure)
+(use-package typescript-ts-mode
+  :defer t
+  :init
+  (autoload #'taomacs-typescript-select-formatter "taomacs-typescript")
+  (autoload #'taomacs-typescript-add-missing-imports "taomacs-typescript" nil t)
+  (autoload #'taomacs-typescript-fix-all "taomacs-typescript" nil t)
+  (autoload #'taomacs-typescript-eglot-contact "taomacs-typescript")
+  (with-eval-after-load 'eglot
+    (require 'taomacs-typescript)
+    (taomacs-typescript-register-eglot-server))
+  :hook (((typescript-ts-mode tsx-ts-mode) . eglot-ensure)
+	 (typescript-ts-base-mode . taomacs-typescript-select-formatter))
+  :bind (:map typescript-ts-base-mode-map
+	      ("C-c l o" . eglot-code-action-organize-imports)
+	      ("C-c l i" . taomacs-typescript-add-missing-imports)
+	      ("C-c l f" . taomacs-typescript-fix-all)))
 
 ;; Header line showing the project path and the enclosing class/function.
 (use-package breadcrumb

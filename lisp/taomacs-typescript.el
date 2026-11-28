@@ -72,13 +72,6 @@
                         (_ (user-error "No ESLint or oxlint in this project")))
                       t))
 
-(with-eval-after-load 'typescript-ts-mode
-  (keymap-set typescript-ts-base-mode-map "C-c l o"
-              #'eglot-code-action-organize-imports)
-  (keymap-set typescript-ts-base-mode-map "C-c l i"
-              #'taomacs-typescript-add-missing-imports)
-  (keymap-set typescript-ts-base-mode-map "C-c l f" #'taomacs-typescript-fix-all))
-
 (defun taomacs-typescript-select-formatter ()
   "Format with oxfmt in projects that install it; otherwise keep Prettier."
   (when (taomacs-typescript--project-file "node_modules/.bin/oxfmt")
@@ -121,13 +114,14 @@
   (advice-add #'eglot-shutdown :before
 	      #'taomacs-typescript-unwatch-configuration))
 
-(with-eval-after-load 'eglot
+(defun taomacs-typescript-register-eglot-server ()
+  "Point Eglot's TypeScript entry at `taomacs-typescript-eglot-contact'."
   (let ((entry (cl-find-if
-		(lambda (entry)
-		  (and (listp (car entry))
-		       (member '(typescript-ts-mode :language-id "typescript")
-			       (car entry))))
-		eglot-server-programs)))
+                (lambda (entry)
+                  (and (listp (car entry))
+                       (member '(typescript-ts-mode :language-id "typescript")
+                               (car entry))))
+                eglot-server-programs)))
     (when entry
       (setcdr entry #'taomacs-typescript-eglot-contact))))
 
