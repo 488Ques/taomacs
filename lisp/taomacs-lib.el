@@ -83,6 +83,11 @@ narrowing and point afterward so the cursor does not jump."
       (widen)
       (indent-region (point-min) (point-max)))))
 
+(defun taomacs-yank-without-properties ()
+  (interactive)
+  (let ((yank-excluded-properties t))
+    (yank)))
+
 ;;;; Windows and fonts
 
 (defun taomacs-previous-window ()
