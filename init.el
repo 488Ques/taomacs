@@ -355,7 +355,7 @@
   :ensure t
   :custom
   (corfu-auto t)
-  (corfu-auto-prefix 2)
+  (corfu-auto-prefix 3)
   :init
   (global-corfu-mode)
   :bind
@@ -640,18 +640,17 @@
   :ensure t)
 
 ;; Emacs support for Common Lisp
-(use-package slime
+(use-package sly
   :ensure t
   :defer t
   :init
   (setq inferior-lisp-program "sbcl")
-
-  :hook
-  ((slime-mode . (lambda () (setq-local corfu-popupinfo-delay nil)))
-   (slime-repl-mode . (lambda () (setq-local corfu-popupinfo-delay nil))))
-
+  :custom
+  (sly-net-coding-system 'utf-8-unix)
+  (sly-mrepl-history-file-name (locate-user-emacs-file "sly-mrepl-history"))
   :config
-  (slime-setup '(slime-fancy slime-quicklisp slime-asdf slime-mrepl)))
+  ;; Let Corfu handle completion-in-region instead of SLY's *sly-completions* UI.
+  (sly-symbol-completion-mode -1))
 
 ;;;; Data and markup
 

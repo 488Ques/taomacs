@@ -47,7 +47,7 @@ Recommended external tools (features degrade gracefully without them):
 | Tree-sitter grammars   | =*-ts-mode= major modes     | Install when prompted          |
 | =gls= (GNU coreutils)  | Dired listing on macOS      | =brew install coreutils=       |
 | =goimports=            | Apheleia in Go buffers      | Put it on Emacs's =PATH=       |
-| =sbcl=                 | SLIME (Common Lisp)         |                                |
+| =sbcl=                 | SLY (Common Lisp)           |                                |
 | Language servers       | =eglot=                     | Install per language as needed |
 
 Go buffers in =go-ts-mode= start =gopls= through Eglot for language features.
@@ -364,7 +364,7 @@ TAB-based inline tree expansion is removed.
 | =M-i=   | =consult-imenu=    |
 | =M-y=   | =consult-yank-pop= |
 
-Corfu automatically offers completion candidates after two typed characters,
+Corfu automatically offers completion candidates after three typed characters,
 including Eglot suggestions in buffers connected to a language server.
 Automatic popups are disabled in Org buffers; =TAB= still completes on demand.
 Elsewhere the popup appears after a short pause.
@@ -478,7 +478,7 @@ Sessions are stored per machine in =sessions/NAME/= (git-ignored).
 * Startup and maintenance
 
 Optional tools load on first use: Avy, Embark/Consult integration, Eglot,
-SLIME, wgrep, Markdown, and the built-in JSON mode.
+SLY, wgrep, Markdown, and the built-in JSON mode.
 Orderless and Cape load through their completion autoloads. Their commands,
 bindings, and file associations remain available without loading the
 implementations at startup.

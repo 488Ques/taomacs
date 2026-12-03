@@ -21,6 +21,7 @@
 /recentf
 /history
 /ielm-history.eld
+/sly-mrepl-history
 /eshell/
 /url/
 /tramp
