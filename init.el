@@ -62,7 +62,9 @@
    ;; Ask before quitting Emacs, even when there are no unsaved buffers
    confirm-kill-emacs #'y-or-n-p
    ;; y/n instead of yes/no when prompted
-   use-short-answers t)
+   use-short-answers t
+   ;; Trash files instead of delete
+   delete-by-moving-to-trash t)
 
   ;; Disable clock in the mode line
   (display-time-mode -1)
@@ -416,7 +418,12 @@
 ;; Dired: file manager
 (use-package dired
   :hook
-  (dired-mode . dired-hide-details-mode)
+  ((dired-mode . dired-hide-details-mode)
+   (dired-mode . dired-omit-mode))
+
+  :bind (:map dired-mode-map
+	      ("." . dired-omit-mode))
+
   :config
   (setq dired-dwim-target t)                  ;; do what I mean
   (setq dired-recursive-copies 'always)       ;; don't ask when copying directories
@@ -424,6 +431,9 @@
   (setq dired-clean-confirm-killing-deleted-buffers nil)
   (setq dired-mouse-drag-files t)
   (setq dired-kill-when-opening-new-dired-buffer t)   ;; Tidy up open buffers by default
+  (setq dired-recursive-deletes 'always)
+  (setq dired-omit-files (rx (seq bol ".")))
+
   (when (eq system-type 'darwin)
     (let ((gls (executable-find "gls")))
       (when gls
