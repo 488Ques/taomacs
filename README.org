@@ -70,13 +70,16 @@ which adds servers by what the project installs:
 
 | Project installs | Added server                                         |
 |------------------+------------------------------------------------------|
-| =eslint=         | =vscode-eslint-language-server= (diagnostics, fixes) |
 | =oxlint=         | the project's =oxlint --lsp=                         |
+| =eslint=         | =vscode-eslint-language-server= (diagnostics, fixes) |
 | =tailwindcss=    | =tailwindcss-language-server= (class completion)     |
 
+If both linters are installed, Oxlint takes precedence.
 =lisp/taomacs-typescript-rass.py= gives the ESLint server the settings VS Code
 would. Without =rass= on PATH, Eglot starts the TypeScript server alone.
-Install the servers globally through mise:
+For TypeScript 7 with project-local Oxlint, use
+=mise use -g uv pipx:rassumfrassum= to make =rass= available.
+Install other language servers through mise only for projects that use them:
 
 #+begin_src sh
 mise use -g uv npm:typescript-language-server npm:vscode-langservers-extracted \
@@ -84,8 +87,8 @@ mise use -g uv npm:typescript-language-server npm:vscode-langservers-extracted \
 #+end_src
 
 Flymake shows syntax, type, and lint errors in managed TS/TSX buffers; use
-=M-g f= to list diagnostics. Reconnect an already-open buffer with
-=M-x eglot-reconnect= after changing TypeScript versions or upgrading Emacs.
+=M-g f= to list diagnostics. Run =M-x eglot= again after changing the
+project's TypeScript or linter dependencies to select the server command anew.
 
 Other TypeScript conveniences:
 - A header line (=breadcrumb=) shows the file's project path and the enclosing
@@ -199,15 +202,14 @@ grant privileges without authorization.
 
 ** Formatting
 
-=apheleia-global-mode= retains Apheleia's default language coverage, so
-TypeScript and TSX use Prettier. Projects that install =oxfmt= format
-TypeScript and TSX with it instead. Apheleia's bundled resolver prefers
-project-local executables and does not download missing tools. Install the
-selected formatter separately when needed.
+=apheleia-global-mode= retains Apheleia's default language coverage.
+When a project provides =node_modules/.bin/oxfmt=, Apheleia uses that
+executable on save for TypeScript, TSX, CSS, HTML, and JSON. It passes the
+buffer's real filename so Oxfmt can select the parser and find nested
+configuration. Reopen existing buffers after installing Oxfmt.
 
-The oxfmt command reads stdin with the real filename, preserving nested
-configuration and filename-specific overrides. In Go, =goimports= formats
-and manages imports in a single pass after the initial write.
+In Go, =goimports= formats and manages imports in a single pass after the
+initial write.
 
 Built-in =editorconfig-mode= reads project =.editorconfig= files for
 indentation, trailing-whitespace trimming, and final-newline settings.
@@ -423,11 +425,11 @@ without returning to terminal input.
 
 In TypeScript and TSX buffers:
 
-| Key       | Command                            |
-|-----------+------------------------------------|
-| =C-c l o= | Organize imports                   |
-| =C-c l i= | Add missing imports                |
-| =C-c l f= | Apply all ESLint (or oxlint) fixes |
+| Key       | Command                               |
+|-----------+---------------------------------------|
+| =C-c l o= | Organize imports                      |
+| =C-c l i= | Add missing imports (tsserver bridge) |
+| =C-c l f= | Apply all fixes from the active linter |
 
 Projects that sort imports with an ESLint rule, such as
 =simple-import-sort=, should use =C-c l f= instead of =C-c l o=.

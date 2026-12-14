@@ -578,10 +578,21 @@
 ;; Async, cursor-preserving formatting with Apheleia's global defaults.
 (use-package apheleia
   :ensure t
+  :demand t
+  :preface
+  (defun taomacs-apheleia-select-oxfmt ()
+    "Select the nearest project-local Oxfmt executable for this buffer."
+    (when-let* ((bin "node_modules/.bin/oxfmt")
+		(root (locate-dominating-file default-directory bin))
+		(program (expand-file-name bin root))
+		((file-executable-p program)))
+      (setq-local apheleia-formatter 'oxfmt
+		  apheleia-formatters
+		  (cons (list 'oxfmt (file-local-name program) "--stdin-filepath" 'filepath)
+			apheleia-formatters))))
+  :hook ((typescript-ts-base-mode css-base-mode html-mode json-ts-mode js-json-mode)
+	 . taomacs-apheleia-select-oxfmt)
   :config
-  ;; TypeScript and TSX buffers switch to oxfmt in projects that install it.
-  (setf (alist-get 'oxfmt apheleia-formatters)
-	'("apheleia-npx" "oxfmt" "--stdin-filepath" filepath))
   ;; Format Go and organize imports in one pass, even without Eglot.
   (setf (alist-get 'go-ts-mode apheleia-mode-alist) 'goimports)
   (apheleia-global-mode 1))
@@ -702,15 +713,13 @@
 (use-package typescript-ts-mode
   :defer t
   :init
-  (autoload #'taomacs-typescript-select-formatter "taomacs-typescript")
   (autoload #'taomacs-typescript-add-missing-imports "taomacs-typescript" nil t)
   (autoload #'taomacs-typescript-fix-all "taomacs-typescript" nil t)
   (autoload #'taomacs-typescript-eglot-contact "taomacs-typescript")
   (with-eval-after-load 'eglot
     (require 'taomacs-typescript)
     (taomacs-typescript-register-eglot-server))
-  :hook (((typescript-ts-mode tsx-ts-mode) . eglot-ensure)
-	 (typescript-ts-base-mode . taomacs-typescript-select-formatter))
+  :hook ((typescript-ts-mode tsx-ts-mode) . eglot-ensure)
   :bind (:map typescript-ts-base-mode-map
 	      ("C-c l o" . eglot-code-action-organize-imports)
 	      ("C-c l i" . taomacs-typescript-add-missing-imports)

@@ -8,9 +8,9 @@
     (expand-file-name file dir)))
 
 (defun taomacs-typescript--linter ()
-  "Return the linter the project installs: `eslint', `oxlint', or nil."
-  (cond ((taomacs-typescript--project-file "node_modules/.bin/eslint") 'eslint)
-        ((taomacs-typescript--project-file "node_modules/.bin/oxlint") 'oxlint)))
+  "Return the project's linter, preferring `oxlint' to `eslint'."
+  (cond ((taomacs-typescript--project-file "node_modules/.bin/oxlint") 'oxlint)
+        ((taomacs-typescript--project-file "node_modules/.bin/eslint") 'eslint)))
 
 (defun taomacs-typescript--typescript-server ()
   "Return the project's native TypeScript LSP, or the tsserver bridge."
@@ -72,16 +72,17 @@
                         (_ (user-error "No ESLint or oxlint in this project")))
                       t))
 
-(defun taomacs-typescript-select-formatter ()
-  "Format with oxfmt in projects that install it; otherwise keep Prettier."
-  (when (taomacs-typescript--project-file "node_modules/.bin/oxfmt")
-    (setq-local apheleia-formatter 'oxfmt)))
-
 ;; TypeScript 7 dynamically subscribes to configuration changes even though
 ;; Eglot does not advertise dynamic registration for them.  Eglot already
 ;; sends the initial configuration; forward subsequent Emacs setting changes
 ;; only while the server's registration is active.
 (defvar taomacs-typescript-configuration-watchers nil)
+
+(defun taomacs-typescript--native-server-p (server)
+  "Return non-nil if SERVER includes the native TypeScript language server."
+  ;; Rass joins the names of multiplexed servers with `+'.
+  (member "typescript-go"
+	  (split-string (or (plist-get (eglot--server-info server) :name) "") "[+]" t)))
 
 (defun taomacs-typescript-unwatch-configuration (server &rest _)
   "Stop forwarding configuration changes to SERVER."
@@ -93,7 +94,7 @@
 (with-eval-after-load 'eglot
   (cl-defmethod eglot-register-capability
     (server (_method (eql workspace/didChangeConfiguration)) _id &rest _options)
-    (if (equal (plist-get (eglot--server-info server) :name) "typescript-go")
+    (if (taomacs-typescript--native-server-p server)
 	(unless (assq server taomacs-typescript-configuration-watchers)
 	  (let ((watcher
 		 (lambda (_symbol _value operation _where)
@@ -107,7 +108,7 @@
 
   (cl-defmethod eglot-unregister-capability
     (server (_method (eql workspace/didChangeConfiguration)) _id &rest _options)
-    (if (equal (plist-get (eglot--server-info server) :name) "typescript-go")
+    (if (taomacs-typescript--native-server-p server)
 	(taomacs-typescript-unwatch-configuration server)
       (cl-call-next-method)))
 

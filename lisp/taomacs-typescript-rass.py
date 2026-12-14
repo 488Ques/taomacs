@@ -10,6 +10,13 @@ from rassumfrassum.presets import tslint
 
 
 class TaomacsTypeScriptLogic(tslint.TypeScriptLogic):
+    async def on_client_request(self, method, params, servers):
+        if method == 'initialize' and servers[0].name == 'tsc':
+            # Rass 0.3.5 sends previousResultId=null in streaming mode.
+            # Native TypeScript rejects it; let Eglot pull directly instead.
+            params['capabilities']['textDocument'].pop('$streamingDiagnostics', None)
+        return await super().on_client_request(method, params, servers)
+
     async def on_client_response(
         self, method, request_params, response_payload, is_error, server
     ):
