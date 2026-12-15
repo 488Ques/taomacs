@@ -568,6 +568,13 @@
 			 go-ts-mode go-mod-ts-mode)
 	  treesit-auto-install-grammar 'ask))
 
+;; Fold TypeScript bodies and multiline JSX using their syntax trees.
+(use-package hideshow
+  :hook (prog-mode . hs-minor-mode)
+  :bind (:map hs-minor-mode-map
+	      ("C-c h" . hs-toggle-hiding)
+	      ("C-c H" . hs-toggle-all)))
+
 ;; Helpful resources:
 ;; - https://www.masteringemacs.org/article/seamlessly-merge-multiple-documentation-sources-eldoc
 (use-package eglot
