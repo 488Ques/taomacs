@@ -201,6 +201,13 @@
    ("s-{" . previous-buffer)
    ("s-}" . next-buffer)
 
+   :map prog-mode-map
+   ("M-<up>" . taomacs-drag-lines-up)
+   ("M-<down>" . taomacs-drag-lines-down)
+   :map text-mode-map
+   ("M-<up>" . taomacs-drag-lines-up)
+   ("M-<down>" . taomacs-drag-lines-down)
+
    :map minibuffer-mode-map
    ("TAB" . minibuffer-complete)))
 

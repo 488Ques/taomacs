@@ -344,6 +344,14 @@ Exiting Emacs asks for confirmation even when all buffers are saved.
 | =C-c j=         | =avy-goto-line=                     |
 | =s-j=           | =avy-goto-char-timer=               |
 | =C-c a=         | =embark-act=                        |
+| =M-<up>= / =M-<down>= | Move the current line or selection up / down |
+| =C-c h=         | Toggle the current fold in Hideshow |
+| =C-c H=         | Toggle all folds in Hideshow        |
+
+Hideshow starts automatically in TypeScript and TSX buffers.
+In programming and text buffers, =M-<up>= and =M-<down>= move the current
+line without selecting it. If a region is active, the move includes any
+partially selected lines and keeps the region active for repeated moves.
 
 New =.el= files open without an automatically inserted template.
 YASnippet and the =usp= snippet are removed. Completion still works through

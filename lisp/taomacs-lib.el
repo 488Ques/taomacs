@@ -88,6 +88,52 @@ narrowing and point afterward so the cursor does not jump."
   (let ((yank-excluded-properties t))
     (yank)))
 
+(defun taomacs--swap-line-block (start end direction)
+  "Swap lines from START through END with their neighbor in DIRECTION.
+END excludes the final newline.  Return the block's signed displacement."
+  (when (= start (point-max))
+    (user-error "No line to move"))
+  (save-excursion
+    (goto-char (if (< direction 0) start end))
+    (unless (and (zerop (forward-line direction)) (not (eobp)))
+      (user-error "No line %s" (if (< direction 0) "above" "below")))
+    (let ((beg (point))
+	  (finish (pos-eol))
+	  (terminated (eq (char-before (point-max)) ?\n)))
+      (atomic-change-group
+	;; Leave the separating newline in place, even at an unterminated EOF.
+	(transpose-regions start end beg finish)
+	;; A blank line moved to EOF needs its own newline to stay selectable.
+	(when (and (not terminated) (eq (char-before (point-max)) ?\n))
+	  (goto-char (point-max))
+	  (insert "\n")))
+      (* direction (1+ (- finish beg))))))
+
+(defun taomacs--drag-lines (direction)
+  "Move the current line or selected lines in DIRECTION, -1 up or 1 down."
+  (let* ((cursor (point))
+	 (anchor (and (region-active-p) (mark)))
+	 (beg (if anchor (region-beginning) cursor))
+	 (end (if anchor (region-end) cursor))
+	 (start (save-excursion (goto-char beg) (pos-bol)))
+	 ;; A selection ending at the start of a line excludes that line.
+	 (finish (save-excursion (goto-char (max beg (1- end))) (pos-eol)))
+	 (offset (taomacs--swap-line-block start finish direction)))
+    (goto-char (+ cursor offset))
+    (when anchor
+      (set-marker (mark-marker) (+ anchor offset))
+      (setq deactivate-mark nil))))
+
+(defun taomacs-drag-lines-up ()
+  "Drag the current line or selected lines up, keeping any region active."
+  (interactive "*")
+  (taomacs--drag-lines -1))
+
+(defun taomacs-drag-lines-down ()
+  "Drag the current line or selected lines down, keeping any region active."
+  (interactive "*")
+  (taomacs--drag-lines 1))
+
 ;;;; Windows and fonts
 
 (defun taomacs-previous-window ()
